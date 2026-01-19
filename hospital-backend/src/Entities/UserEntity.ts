@@ -1,4 +1,4 @@
-export interface User {
+export interface UserEntity {
     id: number;
     name: string;
     email: string;
@@ -7,4 +7,4 @@ export interface User {
     is_admin: boolean;
 }
 
-export type UserType = User;
+export type UserEntityType = UserEntity;

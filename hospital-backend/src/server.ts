@@ -1,9 +1,11 @@
 import express from 'express';
 import dotenv from 'dotenv';
+import cors from 'cors';
 import { testConnection } from './config/database.js';
 import healthRouter from './routes/health.js';
 import exampleRouter from './routes/example.js';
 import userRouter from './routes/users.js';
+import authRouter from './routes/authRoute.js';
 
 
 
@@ -11,6 +13,15 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
+
+// CORS configuration - Allow requests from frontend
+app.use(cors({
+    origin: 'http://localhost:5173', // Vite dev server default port
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 
 
@@ -22,6 +33,9 @@ app.use('/', healthRouter);
 
 // call the /users from users.ts router
 app.use('/', userRouter);
+
+// call the /auth from authRoute.ts router
+app.use('/', authRouter);
 
 // The PORT is used here to start the server
 app.listen(PORT, async () => {
