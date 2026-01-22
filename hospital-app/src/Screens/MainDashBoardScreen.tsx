@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Box, Drawer, List, ListItem, ListItemIcon, ListItemText, Typography, Divider } from '@mui/material';
 import './MainScreenDashBoard.css';
 import calendarIcon from '../assets/DashBoard/calendar-svgrepo-com.svg';
@@ -12,6 +13,16 @@ import securityIcon from '../assets/DashBoard/security-svgrepo-com.svg';
 import settingsIcon from '../assets/DashBoard/settings-svgrepo-com.svg';
 import doctorIcon from '../assets/DashBoard/stethoscope-svgrepo-com.svg';
 import { useNavigate } from 'react-router-dom';
+import HomeScreen from './InnerScreens/HomeScreenComponents/HomeScreen';
+import DoctorsScreen from './InnerScreens/DoctorsScreen';
+import NursesScreen from './InnerScreens/NursesScreen';
+import PatientsScreen from './InnerScreens/PatientsScreen';
+import DepartmentsScreen from './InnerScreens/DepartmentsScreen';
+import CalendarScreen from './InnerScreens/CalendarScreen';
+import SecurityScreen from './InnerScreens/SecurityScreen';
+import ContactsScreen from './InnerScreens/ContactsScreen';
+import SettingsScreen from './InnerScreens/SettingsScreen';
+import HelpScreen from './InnerScreens/HelpScreen';
 
 
 
@@ -44,8 +55,49 @@ const bottomItems: SidebarItem[] = [
     { name: 'Logout', icon: logoutIcon },
 ];
 
+type ScreenName = 'Home' | 'Doctors' | 'Nurses' | 'Patients' | 'Departments' | 'Calendar' | 'Security' | 'Contact' | 'Settings' | 'Help' | 'Logout';
+
 export default function MainDashBoardScreen() {
     const navigate = useNavigate();
+    const [selectedScreen, setSelectedScreen] = useState<ScreenName>('Home');
+
+    const handleScreenChange = (screenName: ScreenName) => {
+        if (screenName === 'Logout') {
+            // Clear localStorage and navigate to login
+            localStorage.clear();
+            navigate('/');
+        } else {
+            setSelectedScreen(screenName);
+        }
+    };
+
+    const renderScreen = () => {
+        switch (selectedScreen) {
+            case 'Home':
+                return <HomeScreen />;
+            case 'Doctors':
+                return <DoctorsScreen />;
+            case 'Nurses':
+                return <NursesScreen />;
+            case 'Patients':
+                return <PatientsScreen />;
+            case 'Departments':
+                return <DepartmentsScreen />;
+            case 'Calendar':
+                return <CalendarScreen />;
+            case 'Security':
+                return <SecurityScreen />;
+            case 'Contact':
+                return <ContactsScreen />;
+            case 'Settings':
+                return <SettingsScreen />;
+            case 'Help':
+                return <HelpScreen />;
+            default:
+                return <HomeScreen />;
+        }
+    };
+
     return (
         <Box sx={{ display: 'flex', height: '100vh' }}>
             {/* Left Sidebar */}
@@ -78,14 +130,16 @@ export default function MainDashBoardScreen() {
                 <List sx={{ pt: 2, pb: 2 }}>
                     {upperItems.map((item) => (
                         <ListItem
-                            onClick={() => navigate(`/${item.name.toLowerCase()}`)}
+                            onClick={() => handleScreenChange(item.name as ScreenName)}
                             key={item.name}
                             disablePadding
                             sx={{
                                 px: 2,
                                 py: 0.5,
+                                cursor: 'pointer',
+                                backgroundColor: selectedScreen === item.name ? 'rgba(100, 181, 246, 0.1)' : 'transparent',
                                 '&:hover': {
-                                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                                    backgroundColor: selectedScreen === item.name ? 'rgba(100, 181, 246, 0.15)' : 'rgba(0, 0, 0, 0.04)',
                                 },
                             }}
                         >
@@ -124,17 +178,18 @@ export default function MainDashBoardScreen() {
                 <Divider sx={{ my: 1 }} />
 
                 <List sx={{ pt: 1, pb: 2 }}>
-
                     {middleItems.map((item) => (
                         <ListItem
-                            onClick={() => navigate(`/${item.name.toLowerCase()}`)}
+                            onClick={() => handleScreenChange(item.name as ScreenName)}
                             key={item.name}
                             disablePadding
                             sx={{
                                 px: 2,
                                 py: 0.5,
+                                cursor: 'pointer',
+                                backgroundColor: selectedScreen === item.name ? 'rgba(100, 181, 246, 0.1)' : 'transparent',
                                 '&:hover': {
-                                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                                    backgroundColor: selectedScreen === item.name ? 'rgba(100, 181, 246, 0.15)' : 'rgba(0, 0, 0, 0.04)',
                                 },
                             }}
                         >
@@ -172,10 +227,18 @@ export default function MainDashBoardScreen() {
                 <List sx={{ pt: 1, pb: 2 }}>
                     {bottomItems.map((item) => (
                         <ListItem
-                            onClick={() => navigate(`/${item.name.toLowerCase()}`)}
+                            onClick={() => handleScreenChange(item.name as ScreenName)}
                             key={item.name}
                             disablePadding
-                            sx={{ px: 2, py: 0.5, '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' }, }}
+                            sx={{
+                                px: 2,
+                                py: 0.5,
+                                cursor: 'pointer',
+                                backgroundColor: selectedScreen === item.name ? 'rgba(100, 181, 246, 0.1)' : 'transparent',
+                                '&:hover': {
+                                    backgroundColor: selectedScreen === item.name ? 'rgba(100, 181, 246, 0.15)' : 'rgba(0, 0, 0, 0.04)',
+                                },
+                            }}
                         >
                             <ListItemIcon
                                 sx={{ minWidth: 48, justifyContent: 'center' }}
@@ -193,17 +256,12 @@ export default function MainDashBoardScreen() {
                 component="main"
                 sx={{
                     flexGrow: 1,
-                    p: 3,
+                    overflow: 'auto',
                     backgroundColor: '#f7fafc',
                     minHeight: '100vh',
                 }}
             >
-                <Typography variant="h4" sx={{ mb: 2, color: '#2d3748', fontWeight: 600 }}>
-                    Dashboard
-                </Typography>
-                <Typography variant="body1" sx={{ color: '#718096' }}>
-                    Welcome to the Hospital Management System
-                </Typography>
+                {renderScreen()}
             </Box>
         </Box>
     );

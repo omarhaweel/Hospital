@@ -6,6 +6,9 @@ import healthRouter from './routes/health.js';
 import exampleRouter from './routes/example.js';
 import userRouter from './routes/users.js';
 import authRouter from './routes/authRoute.js';
+import doctorRouter from './routes/doctorRoutes.js';
+import nurseRouter from './routes/nursesRoutes.js';
+import patientRouter from './routes/patientsRoutes.js';
 
 
 
@@ -36,6 +39,15 @@ app.use('/', userRouter);
 
 // call the /auth from authRoute.ts router
 app.use('/', authRouter);
+
+// call the /doctors from doctorRoutes.ts router
+app.use('/', doctorRouter);
+
+// call the /nurses from nursesRoutes.ts router
+app.use('/', nurseRouter);
+
+// call the /patients from patientsRoutes.ts router
+app.use('/', patientRouter);
 
 // The PORT is used here to start the server
 app.listen(PORT, async () => {
