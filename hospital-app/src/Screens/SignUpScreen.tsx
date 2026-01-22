@@ -25,9 +25,7 @@ const SignUpScreen = () => {
 
         setIsLoading(true);
         
-        // Register user API call
         try {
-            // Log signup attempt WITHOUT password (security best practice)
             console.log('Signup attempt:', { name, email, isAdmin });
             
             const response = await axios.post('http://localhost:3000/v1/api/users/register', {
