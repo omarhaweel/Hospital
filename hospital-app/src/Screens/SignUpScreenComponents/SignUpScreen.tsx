@@ -1,7 +1,7 @@
 // SignUpScreen.tsx
 import { useState } from 'react';
-import './SignUpScreen.css';
-import hospitalIcon from '../assets/hospital-icon.svg';
+import '../../Screens/SignUpScreenComponents/SignUpScreen.css';
+import hospitalIcon from '../../assets/hospital-icon.svg';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 

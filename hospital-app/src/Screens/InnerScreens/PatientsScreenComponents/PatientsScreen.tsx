@@ -136,13 +136,15 @@ export default function PatientsScreen() {
                     startIcon={<AddIcon />}
                     onClick={handleAddPatient}
                     sx={{
-                        backgroundColor: '#64b5f6',
+                        background: 'linear-gradient(135deg, #40E0D0 0%, #2dd4bf 100%)',
                         '&:hover': {
-                            backgroundColor: '#42a5f5',
+                            background: 'linear-gradient(135deg, #2dd4bf 0%, #40E0D0 100%)',
+                            boxShadow: '0 4px 12px rgba(64, 224, 208, 0.3)',
                         },
                         textTransform: 'none',
                         borderRadius: 2,
                         px: 3,
+                        boxShadow: '0 2px 8px rgba(64, 224, 208, 0.2)',
                     }}
                 >
                     Add a Patient
@@ -172,16 +174,16 @@ export default function PatientsScreen() {
                 />
             </Box>
 
-            <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', border: '1px solid rgba(64, 224, 208, 0.1)' }}>
                 <Table>
                     <TableHead>
-                        <TableRow sx={{ backgroundColor: '#f7fafc' }}>
+                        <TableRow sx={{ background: 'linear-gradient(135deg, #40E0D0 0%, #a8e6cf 100%)' }}>
                             <TableCell>
                                 <TableSortLabel
                                     active={orderBy === 'firstName'}
                                     direction={orderBy === 'firstName' ? order : 'asc'}
                                     onClick={() => handleRequestSort('firstName')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     First Name
                                 </TableSortLabel>
@@ -191,7 +193,7 @@ export default function PatientsScreen() {
                                     active={orderBy === 'lastName'}
                                     direction={orderBy === 'lastName' ? order : 'asc'}
                                     onClick={() => handleRequestSort('lastName')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Last Name
                                 </TableSortLabel>
@@ -201,7 +203,7 @@ export default function PatientsScreen() {
                                     active={orderBy === 'age'}
                                     direction={orderBy === 'age' ? order : 'asc'}
                                     onClick={() => handleRequestSort('age')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Age
                                 </TableSortLabel>
@@ -211,7 +213,7 @@ export default function PatientsScreen() {
                                     active={orderBy === 'department'}
                                     direction={orderBy === 'department' ? order : 'asc'}
                                     onClick={() => handleRequestSort('department')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Department
                                 </TableSortLabel>
@@ -221,7 +223,7 @@ export default function PatientsScreen() {
                                     active={orderBy === 'admissionDate'}
                                     direction={orderBy === 'admissionDate' ? order : 'asc'}
                                     onClick={() => handleRequestSort('admissionDate')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Admission Date
                                 </TableSortLabel>
@@ -231,12 +233,12 @@ export default function PatientsScreen() {
                                     active={orderBy === 'status'}
                                     direction={orderBy === 'status' ? order : 'asc'}
                                     onClick={() => handleRequestSort('status')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Status
                                 </TableSortLabel>
                             </TableCell>
-                            <TableCell sx={{ fontWeight: 600, color: '#2d3748' }}>Actions</TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: '#ffffff' }}>Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -253,8 +255,11 @@ export default function PatientsScreen() {
                                 <TableRow
                                     key={patient.id}
                                     sx={{
+                                        transition: 'all 0.3s ease',
                                         '&:hover': {
-                                            backgroundColor: 'rgba(0, 0, 0, 0.02)',
+                                            background: 'linear-gradient(135deg, #c6efef 0%, #d0f3e6 100%)',
+                                            transform: 'translateX(4px)',
+                                            boxShadow: '0 2px 8px rgba(64, 224, 208, 0.15)',
                                         },
                                     }}
                                 >
@@ -283,10 +288,12 @@ export default function PatientsScreen() {
                                         <IconButton
                                             onClick={() => handleEdit(patient.id)}
                                             sx={{
-                                                color: '#64b5f6',
+                                                color: '#40E0D0',
                                                 '&:hover': {
-                                                    backgroundColor: 'rgba(100, 181, 246, 0.1)',
+                                                    backgroundColor: 'rgba(64, 224, 208, 0.1)',
+                                                    transform: 'scale(1.1)',
                                                 },
+                                                transition: 'all 0.2s',
                                             }}
                                         >
                                             <EditIcon fontSize="small" />
@@ -297,7 +304,9 @@ export default function PatientsScreen() {
                                                 color: '#f44336',
                                                 '&:hover': {
                                                     backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                                                    transform: 'scale(1.1)',
                                                 },
+                                                transition: 'all 0.2s',
                                             }}
                                         >
                                             <DeleteIcon fontSize="small" />

@@ -1,0 +1,22 @@
+.calendar-background {
+    min-height: 100vh;
+    background: radial-gradient(circle, #c6efef 10%, #d0f3e6 50%, #d0f3e6 100%);
+    padding: 20px;
+}
+
+@keyframes pulseTurquoise {
+    0%, 100% {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border-color: rgba(64, 224, 208, 0.2);
+        box-shadow: 0 0 0 0 rgba(64, 224, 208, 0);
+    }
+    50% {
+        background: linear-gradient(135deg, #c6efef 0%, #d0f3e6 100%);
+        border-color: #40E0D0;
+        box-shadow: 0 0 0 8px rgba(64, 224, 208, 0.3);
+    }
+}
+
+.pulse-turquoise {
+    animation: pulseTurquoise 2s cubic-bezier(0.4, 0, 0.2, 1) 2;
+}

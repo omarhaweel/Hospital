@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Box,
     Typography,
@@ -19,6 +19,9 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
+import AddDoctorForm from './AddDoctorForm';
+import EditDoctorForm from './EditDoctorForm';
+import axios from 'axios';
 import './DoctorsScreen.css';
 
 interface Doctor {
@@ -27,26 +30,71 @@ interface Doctor {
     lastName: string;
     speciality: string;
     department: string;
+    email: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 type Order = 'asc' | 'desc';
 type OrderBy = keyof Doctor;
 
-// Mock data for demonstration
-const mockDoctors: Doctor[] = [
-    { id: 1, firstName: 'Dr. James', lastName: 'Wilson', speciality: 'Cardiologist', department: 'Cardiology' },
-    { id: 2, firstName: 'Dr. Sarah', lastName: 'Anderson', speciality: 'Pediatrician', department: 'Pediatrics' },
-    { id: 3, firstName: 'Dr. Michael', lastName: 'Chen', speciality: 'Orthopedic Surgeon', department: 'Orthopedics' },
-    { id: 4, firstName: 'Dr. Emily', lastName: 'Martinez', speciality: 'Neurologist', department: 'Neurology' },
-    { id: 5, firstName: 'Dr. Robert', lastName: 'Taylor', speciality: 'Oncologist', department: 'Oncology' },
-    { id: 6, firstName: 'Dr. Lisa', lastName: 'Brown', speciality: 'Cardiologist', department: 'Cardiology' },
-];
+const PORT = 3000; // Default backend port
+
+// Helper function to format date
+const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+};
+
+// Transform backend doctor data (snake_case) to frontend format (camelCase)
+const transformDoctor = (backendDoctor: any): Doctor => {
+    return {
+        id: parseInt(backendDoctor.doctor_id) || backendDoctor.id || 0,
+        firstName: backendDoctor.first_name || '',
+        lastName: backendDoctor.last_name || '',
+        speciality: backendDoctor.speciality || '',
+        department: backendDoctor.department || '',
+        email: backendDoctor.email || '',
+        createdAt: backendDoctor.created_at || new Date().toISOString(),
+        updatedAt: backendDoctor.updated_at || new Date().toISOString(),
+    };
+};
+
 
 export default function DoctorsScreen() {
-    const [doctors, setDoctors] = useState<Doctor[]>(mockDoctors);
+    const [doctors, setDoctors] = useState<Doctor[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [order, setOrder] = useState<Order>('asc');
     const [orderBy, setOrderBy] = useState<OrderBy>('firstName');
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
+    const [loading, setLoading] = useState(false);
+
+    // Fetch all doctors from backend
+    const fetchAllDoctors = async () => {
+        setLoading(true);
+        try {
+            const response = await axios.get(`http://localhost:${PORT}/v1/api/doctors/get-all`);
+            const transformedDoctors = response.data.map(transformDoctor);
+            setDoctors(transformedDoctors);
+        } catch (error) {
+            console.error('Error fetching doctors:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Fetch doctors on component mount, every time the page is loaded
+    useEffect(() => {
+        fetchAllDoctors();
+    }, []);
 
     const handleRequestSort = (property: OrderBy) => {
         const isAsc = orderBy === property && order === 'asc';
@@ -59,29 +107,62 @@ export default function DoctorsScreen() {
     };
 
     const handleEdit = (id: number) => {
-        console.log('Edit doctor:', id);
-        // TODO: Implement edit functionality
-    };
-
-    const handleDelete = (id: number) => {
-        if (window.confirm('Are you sure you want to delete this doctor?')) {
-            setDoctors(doctors.filter((doctor) => doctor.id !== id));
+        const doctor = doctors.find((d) => d.id === id);
+        if (doctor) {
+            setSelectedDoctor(doctor);
+            setEditDialogOpen(true);
         }
     };
 
+    const handleDelete = async (id: number) => {
+        if (window.confirm('Are you sure you want to delete this doctor?')) {
+            try {
+                // Convert id to string for the API call (backend expects doctor_id as string)
+                await axios.delete(`http://localhost:${PORT}/v1/api/doctors/delete/${id.toString()}`);
+                // Refresh the list after deletion
+                await fetchAllDoctors();
+            } catch (error) {
+                console.error('Error deleting doctor:', error);
+                alert('Failed to delete doctor. Please try again.');
+            }
+        }
+    };
+
+    const handleEditDialogClose = () => {
+        setEditDialogOpen(false);
+        setSelectedDoctor(null);
+    };
+
+    const handleDoctorUpdated = async () => {
+        // Refresh the list after update
+        await fetchAllDoctors();
+    };
+
     const handleAddDoctor = () => {
-        console.log('Add new doctor');
-        // TODO: Navigate to add doctor screen or open dialog
+        setDialogOpen(true);
+    };
+
+    const handleDialogClose = () => {
+        setDialogOpen(false);
+    };
+
+    const handleDoctorAdded = async () => {
+        // Refresh the list after adding
+        await fetchAllDoctors();
     };
 
     const sortedDoctors = [...doctors].sort((a, b) => {
         let aValue: string | number = a[orderBy];
         let bValue: string | number = b[orderBy];
 
-        if (typeof aValue === 'string') {
+        // Handle date fields
+        if (orderBy === 'createdAt' || orderBy === 'updatedAt') {
+            aValue = new Date(aValue as string).getTime();
+            bValue = new Date(bValue as string).getTime();
+        } else if (typeof aValue === 'string') {
             aValue = aValue.toLowerCase();
         }
-        if (typeof bValue === 'string') {
+        if (typeof bValue === 'string' && orderBy !== 'createdAt' && orderBy !== 'updatedAt') {
             bValue = bValue.toLowerCase();
         }
 
@@ -99,6 +180,7 @@ export default function DoctorsScreen() {
             doctor.lastName.toLowerCase().includes(searchLower) ||
             doctor.speciality.toLowerCase().includes(searchLower) ||
             doctor.department.toLowerCase().includes(searchLower) ||
+            doctor.email.toLowerCase().includes(searchLower) ||
             doctor.id.toString().includes(searchLower)
         );
     });
@@ -114,13 +196,15 @@ export default function DoctorsScreen() {
                     startIcon={<AddIcon />}
                     onClick={handleAddDoctor}
                     sx={{
-                        backgroundColor: '#64b5f6',
+                        background: 'linear-gradient(135deg, #40E0D0 0%, #2dd4bf 100%)',
                         '&:hover': {
-                            backgroundColor: '#42a5f5',
+                            background: 'linear-gradient(135deg, #2dd4bf 0%, #40E0D0 100%)',
+                            boxShadow: '0 4px 12px rgba(64, 224, 208, 0.3)',
                         },
                         textTransform: 'none',
                         borderRadius: 2,
                         px: 3,
+                        boxShadow: '0 2px 8px rgba(64, 224, 208, 0.2)',
                     }}
                 >
                     Add a Doctor
@@ -130,7 +214,7 @@ export default function DoctorsScreen() {
             <Box sx={{ mb: 3 }}>
                 <TextField
                     fullWidth
-                    placeholder="Search doctors by name, speciality, department, or ID..."
+                    placeholder="Search doctors by name, speciality, department, email, or ID..."
                     value={searchTerm}
                     onChange={handleSearch}
                     variant="outlined"
@@ -150,16 +234,16 @@ export default function DoctorsScreen() {
                 />
             </Box>
 
-            <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <TableContainer component={Paper} sx={{ borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.08)', border: '1px solid rgba(64, 224, 208, 0.1)' }}>
                 <Table>
                     <TableHead>
-                        <TableRow sx={{ backgroundColor: '#f7fafc' }}>
+                        <TableRow sx={{ background: 'linear-gradient(135deg, #40E0D0 0%, #a8e6cf 100%)' }}>
                             <TableCell>
                                 <TableSortLabel
                                     active={orderBy === 'id'}
                                     direction={orderBy === 'id' ? order : 'asc'}
                                     onClick={() => handleRequestSort('id')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     ID
                                 </TableSortLabel>
@@ -169,7 +253,7 @@ export default function DoctorsScreen() {
                                     active={orderBy === 'firstName'}
                                     direction={orderBy === 'firstName' ? order : 'asc'}
                                     onClick={() => handleRequestSort('firstName')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     First Name
                                 </TableSortLabel>
@@ -179,7 +263,7 @@ export default function DoctorsScreen() {
                                     active={orderBy === 'lastName'}
                                     direction={orderBy === 'lastName' ? order : 'asc'}
                                     onClick={() => handleRequestSort('lastName')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Last Name
                                 </TableSortLabel>
@@ -189,7 +273,7 @@ export default function DoctorsScreen() {
                                     active={orderBy === 'speciality'}
                                     direction={orderBy === 'speciality' ? order : 'asc'}
                                     onClick={() => handleRequestSort('speciality')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Speciality
                                 </TableSortLabel>
@@ -199,18 +283,48 @@ export default function DoctorsScreen() {
                                     active={orderBy === 'department'}
                                     direction={orderBy === 'department' ? order : 'asc'}
                                     onClick={() => handleRequestSort('department')}
-                                    sx={{ fontWeight: 600, color: '#2d3748' }}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
                                 >
                                     Department
                                 </TableSortLabel>
                             </TableCell>
-                            <TableCell sx={{ fontWeight: 600, color: '#2d3748' }}>Actions</TableCell>
+                            <TableCell>
+                                <TableSortLabel
+                                    active={orderBy === 'email'}
+                                    direction={orderBy === 'email' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('email')}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
+                                >
+                                    Email
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell>
+                                <TableSortLabel
+                                    active={orderBy === 'createdAt'}
+                                    direction={orderBy === 'createdAt' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('createdAt')}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
+                                >
+                                    Created At
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell>
+                                <TableSortLabel
+                                    active={orderBy === 'updatedAt'}
+                                    direction={orderBy === 'updatedAt' ? order : 'asc'}
+                                    onClick={() => handleRequestSort('updatedAt')}
+                                    sx={{ fontWeight: 600, color: '#ffffff' }}
+                                >
+                                    Updated At
+                                </TableSortLabel>
+                            </TableCell>
+                            <TableCell sx={{ fontWeight: 600, color: '#ffffff' }}>Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {filteredDoctors.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={6} align="center" sx={{ py: 4 }}>
+                                <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
                                     <Typography variant="body2" sx={{ color: '#718096' }}>
                                         No doctors found
                                     </Typography>
@@ -221,8 +335,11 @@ export default function DoctorsScreen() {
                                 <TableRow
                                     key={doctor.id}
                                     sx={{
+                                        transition: 'all 0.3s ease',
                                         '&:hover': {
-                                            backgroundColor: 'rgba(0, 0, 0, 0.02)',
+                                            background: 'linear-gradient(135deg, #c6efef 0%, #d0f3e6 100%)',
+                                            transform: 'translateX(4px)',
+                                            boxShadow: '0 2px 8px rgba(64, 224, 208, 0.15)',
                                         },
                                     }}
                                 >
@@ -231,14 +348,19 @@ export default function DoctorsScreen() {
                                     <TableCell>{doctor.lastName}</TableCell>
                                     <TableCell>{doctor.speciality}</TableCell>
                                     <TableCell>{doctor.department}</TableCell>
+                                    <TableCell>{doctor.email}</TableCell>
+                                    <TableCell>{formatDate(doctor.createdAt)}</TableCell>
+                                    <TableCell>{formatDate(doctor.updatedAt)}</TableCell>
                                     <TableCell>
                                         <IconButton
                                             onClick={() => handleEdit(doctor.id)}
                                             sx={{
-                                                color: '#64b5f6',
+                                                color: '#40E0D0',
                                                 '&:hover': {
-                                                    backgroundColor: 'rgba(100, 181, 246, 0.1)',
+                                                    backgroundColor: 'rgba(64, 224, 208, 0.1)',
+                                                    transform: 'scale(1.1)',
                                                 },
+                                                transition: 'all 0.2s',
                                             }}
                                         >
                                             <EditIcon fontSize="small" />
@@ -249,7 +371,9 @@ export default function DoctorsScreen() {
                                                 color: '#f44336',
                                                 '&:hover': {
                                                     backgroundColor: 'rgba(244, 67, 54, 0.1)',
+                                                    transform: 'scale(1.1)',
                                                 },
+                                                transition: 'all 0.2s',
                                             }}
                                         >
                                             <DeleteIcon fontSize="small" />
@@ -261,6 +385,17 @@ export default function DoctorsScreen() {
                     </TableBody>
                 </Table>
             </TableContainer>
+            <AddDoctorForm
+                open={dialogOpen}
+                onClose={handleDialogClose}
+                onSuccess={handleDoctorAdded}
+            />
+            <EditDoctorForm
+                open={editDialogOpen}
+                onClose={handleEditDialogClose}
+                onSuccess={handleDoctorUpdated}
+                doctor={selectedDoctor}
+            />
         </Box>
     );
 }

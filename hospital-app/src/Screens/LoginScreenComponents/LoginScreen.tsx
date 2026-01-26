@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import hospitalIcon from '../assets/hospital-icon.svg';
+import hospitalIcon from '../../assets/hospital-icon.svg';
 import {
     Box,
     Container,
